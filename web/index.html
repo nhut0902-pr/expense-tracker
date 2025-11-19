@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý chi tiêu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .container {
+            background-color: #34495e;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        body.dark-mode h1 {
+            color: #ecf0f1;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        body.dark-mode label {
+            color: #ecf0f1;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: white;
+            color: #333;
+        }
+        body.dark-mode input, 
+        body.dark-mode select, 
+        body.dark-mode textarea {
+            background-color: #2c3e50;
+            border: 1px solid #34495e;
+            color: #ecf0f1;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        .expense-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #fff;
+        }
+        body.dark-mode .expense-item {
+            border: 1px solid #34495e;
+            background-color: #2c3e50;
+        }
+        .expense-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .expense-title {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .expense-amount {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        body.dark-mode .expense-amount {
+            color: #e74c3c;
+        }
+        .expense-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #7f8c8d;
+        }
+        body.dark-mode .expense-details {
+            color: #bdc3c7;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background-color: #ecf0f1;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+        }
+        body.dark-mode .tab {
+            background-color: #34495e;
+        }
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        body.dark-mode .tab.active {
+            background-color: #3498db;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .summary-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .summary-card {
+            background-color: #2c3e50;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .total-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        body.dark-mode .total-amount {
+            color: #ecf0f1;
+        }
+        .category-item {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .category-item {
+            background-color: #2c3e50;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        body.dark-mode .progress-bar {
+            background-color: #34495e;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #3498db;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .theme-toggle {
+            background-color: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .theme-toggle:hover {
+            background-color: #2980b9;
+        }
+        .settings-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .settings-section {
+            background-color: #2c3e50;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .settings-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        body.dark-mode .settings-title {
+            color: #ecf0f1;
+        }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        body.dark-mode .setting-item {
+            border-bottom: 1px solid #34495e;
+        }
+        .setting-label {
+            font-size: 16px;
+            color: #34495e;
+        }
+        body.dark-mode .setting-label {
+            color: #bdc3c7;
+        }
+        .contact-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+        body.dark-mode .contact-link {
+            color: #5dade2;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Quản lý chi tiêu</h1>
+            <button class="theme-toggle" onclick="toggleTheme()">Giao diện tối</button>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('expenses')">Chi tiêu</div>
+            <div class="tab" onclick="showTab('summary')">Tóm tắt</div>
+            <div class="tab" onclick="showTab('settings')">Cài đặt</div>
+        </div>
+        
+        <!-- Expenses Tab -->
+        <div id="expenses" class="tab-content active">
+            <form id="expense-form">
+                <input type="hidden" id="expense-id">
+                <div class="form-group">
+                    <label for="title">Tiêu đề:</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Số tiền (VND):</label>
+                    <input type="number" id="amount" step="1000" required>
+                </div>
+                <div class="form-group">
+                    <label for="date">Ngày:</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Danh mục:</label>
+                    <select id="category" required>
+                        <option value="1">Thực phẩm</option>
+                        <option value="2">Giao thông</option>
+                        <option value="3">Mua sắm</option>
+                        <option value="4">Giải trí</option>
+                        <option value="5">Sức khỏe</option>
+                        <option value="6">Khác</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Mô tả:</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+                <button type="submit">Thêm chi tiêu</button>
+                <button type="button" id="cancel-btn" style="display: none;">Hủy</button>
+            </form>
+            
+            <div id="expenses-list">
+                <div class="loading">Đang tải...</div>
+            </div>
+        </div>
+        
+        <!-- Summary Tab -->
+        <div id="summary" class="tab-content">
+            <div class="summary-card">
+                <h2>Tổng chi tiêu</h2>
+                <div class="total-amount" id="total-amount">0 ₫</div>
+            </div>
+            
+            <h2>Chi tiêu theo danh mục</h2>
+            <div id="categories-summary">
+                <div class="loading">Đang tải...</div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="settings-section">
+                <h2 class="settings-title">Liên hệ</h2>
+                <div class="setting-item">
+                    <span class="setting-label">Liên kết liên hệ</span>
+                    <a href="https://crirgpq6pamz.trickle.host/" class="contact-link" target="_blank">🔗 Mở liên kết</a>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2 class="settings-title">Thông tin</h2>
+                <div class="setting-item">
+                    <span class="setting-label">Tên ứng dụng</span>
+                    <span>Expense Manager</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Phát triển bởi</span>
+                    <span>NhutCoder</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Phiên bản</span>
+                    <span>1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        let expenses = [];
+        const categories = {
+            '1': { name: 'Thực phẩm', color: '#FF6347' },
+            '2': { name: 'Giao thông', color: '#4682B4' },
+            '3': { name: 'Mua sắm', color: '#32CD32' },
+            '4': { name: 'Giải trí', color: '#9370DB' },
+            '5': { name: 'Sức khỏe', color: '#FF4500' },
+            '6': { name: 'Khác', color: '#808080' }
+        };
+
+        // DOM Elements
+        const expenseForm = document.getElementById('expense-form');
+        const expensesList = document.getElementById('expenses-list');
+        const totalAmountEl = document.getElementById('total-amount');
+        const categoriesSummary = document.getElementById('categories-summary');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const themeToggle = document.querySelector('.theme-toggle');
+
+        // Storage key
+        const EXPENSES_STORAGE_KEY = 'expenses_data';
+
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = 'Giao diện sáng';
+        }
+
+        // Load expenses from localStorage
+        function loadExpenses() {
+            try {
+                const storedData = localStorage.getItem(EXPENSES_STORAGE_KEY);
+                if (storedData) {
+                    expenses = JSON.parse(storedData);
+                    // Convert date strings back to Date objects
+                    expenses = expenses.map(expense => ({
+                        ...expense,
+                        date: new Date(expense.date)
+                    }));
+                } else {
+                    expenses = [];
+                }
+            } catch (error) {
+                console.error('Error loading expenses:', error);
+                expenses = [];
+            }
+            renderExpenses();
+            updateSummary();
+        }
+
+        // Save expenses to localStorage
+        function saveExpenses() {
+            try {
+                localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(expenses));
+            } catch (error) {
+                console.error('Error saving expenses:', error);
+            }
+        }
+
+        // Format currency in VND
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        // Toggle theme function
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = 'Giao diện sáng';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = 'Giao diện tối';
+            }
+        }
+
+        // Show tab function
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update summary if summary tab is selected
+            if (tabName === 'summary') {
+                updateSummary();
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('vi-VN', options);
+        }
+
+        // Render expenses list
+        function renderExpenses() {
+            if (expenses.length === 0) {
+                expensesList.innerHTML = '<p>Chưa có chi tiêu nào được ghi lại</p>';
+                return;
+            }
+
+            expensesList.innerHTML = expenses.map(expense => `
+                <div class="expense-item">
+                    <div class="expense-header">
+                        <div class="expense-title">${expense.title}</div>
+                        <div class="expense-amount">${formatCurrency(expense.amount)}</div>
+                    </div>
+                    <div class="expense-details">
+                        <div>${categories[expense.category].name}</div>
+                        <div>${formatDate(expense.date)}</div>
+                    </div>
+                    ${expense.description ? `<div>${expense.description}</div>` : ''}
+                    <div>
+                        <button onclick="editExpense('${expense.id}')">Sửa</button>
+                        <button class="delete-btn" onclick="deleteExpense('${expense.id}')">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update summary
+        function updateSummary() {
+            // Calculate total
+            const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+            totalAmountEl.textContent = formatCurrency(total);
+
+            // Calculate expenses by category
+            const categoryTotals = {};
+            expenses.forEach(expense => {
+                if (!categoryTotals[expense.category]) {
+                    categoryTotals[expense.category] = { total: 0, count: 0 };
+                }
+                categoryTotals[expense.category].total += expense.amount;
+                categoryTotals[expense.category].count += 1;
+            });
+
+            // Render categories summary
+            if (Object.keys(categoryTotals).length === 0) {
+                categoriesSummary.innerHTML = '<p>Không có dữ liệu chi tiêu</p>';
+                return;
+            }
+
+            categoriesSummary.innerHTML = Object.entries(categoryTotals).map(([categoryId, data]) => {
+                const percentage = total > 0 ? (data.total / total) * 100 : 0;
+                const category = categories[categoryId];
+                return `
+                    <div class="category-item">
+                        <div class="category-header">
+                            <div>${category.name}</div>
+                            <div>${formatCurrency(data.total)}</div>
+                        </div>
+                        <div>${data.count} chi tiêu • ${percentage.toFixed(1)}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%; background-color: ${category.color}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add or update expense
+        expenseForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('expense-id').value;
+            const title = document.getElementById('title').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value;
+            
+            if (id) {
+                // Update existing expense
+                const index = expenses.findIndex(expense => expense.id === id);
+                if (index !== -1) {
+                    expenses[index] = { id, title, amount, date, category, description };
+                }
+            } else {
+                // Add new expense
+                const newExpense = {
+                    id: Date.now().toString(),
+                    title,
+                    amount,
+                    date,
+                    category,
+                    description
+                };
+                expenses.push(newExpense);
+            }
+            
+            // Save to localStorage
+            saveExpenses();
+            
+            // Reset form
+            expenseForm.reset();
+            document.getElementById('expense-id').value = '';
+            document.getElementById('date').valueAsDate = new Date();
+            cancelBtn.style.display = 'none';
+            
+            // Update UI
+            renderExpenses();
+            updateSummary();
+        });
+
+        // Edit expense
+        function editExpense(id) {
+            const expense = expenses.find(expense => expense.id === id);
+            if (expense) {
+                document.getElementById('expense-id').value = expense.id;
+                document.getElementById('title').value = expense.title;
+                document.getElementById('amount').value = expense.amount;
+                document.getElementById('date').value = expense.date;
+                document.getElementById('category').value = expense.category;
+                document.getElementById('description').value = expense.description || '';
+                
+                cancelBtn.style.display = 'inline-block';
+                
+                // Scroll to form
+                document.getElementById('expense-form').scrollIntoView();
+            }
+        }
+
+        // Delete expense
+        function deleteExpense(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa chi tiêu này?')) {
+                expenses = expenses.filter(expense => expense.id !== id);
+                saveExpenses();
+                renderExpenses();
+                updateSummary();
+            }
+        }
+
+        // Cancel edit
+        cancelBtn.addEventListener('click', function() {
+            expenseForm.reset();
+            document.getElementById('expense-id').value = '';
+            document.getElementById('date').valueAsDate = new Date();
+            this.style.display = 'none';
+        });
+
+        // Load expenses when page loads
+        window.addEventListener('DOMContentLoaded', loadExpenses);
+    </script>
+</body>
+</html>

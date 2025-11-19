@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "expense-manager",
+    "name": "Quản lý chi tiêu",
     "slug": "expense-manager",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,6 +21,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "package": "com.nhutcoder.expensemanager",
+      "versionCode": 1,
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -34,6 +36,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "137213f4-9e56-4efd-95a1-0e85dc0b3774"
+      }
     }
   }
 }
